@@ -1,6 +1,6 @@
 " outliner.vim - Outline sidebar for markdown and LaTeX files in Vim
 " Maintainer: Christan Grant <https://github.com/cegme>
-" Version: 2.0.0
+" Version: 2.0.1
 
 if exists('g:loaded_outliner')
   finish
@@ -10,7 +10,7 @@ if !exists('*bufwinid') || !exists('*deletebufline') || !exists('*win_gotoid')
   finish
 endif
 let g:loaded_outliner = 1
-let g:outliner_version = '2.0.0'
+let g:outliner_version = '2.0.1'
 
 " Sidebar width in columns.
 let g:outliner_width = get(g:, 'outliner_width', 20)
