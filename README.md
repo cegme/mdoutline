@@ -23,9 +23,27 @@ The outline lists every header with indentation by level, and you jump to a head
 - Pure Vimscript with no dependencies, loaded on demand through `autoload`
 - Press `?` in the outline to list its keys
 
+## Comparison with other plugins
+
+Two common ways to get an outline in Vim are `:Toc` from [vim-markdown](https://github.com/preservim/vim-markdown) and [Tagbar](https://github.com/preservim/tagbar).
+
+`:Toc` opens a quickfix window of the headers in a markdown file, and `:Toch` and `:Toct` open it in a horizontal window or a new tab.
+It is one command in a larger markdown package that also provides folding, header motions and syntax highlighting.
+It lists markdown only. Outliner adds LaTeX and a sidebar that follows the buffer you are editing.
+
+Tagbar shows the tags that a ctags program generates for the current file in a sidebar.
+It covers many languages, and it needs a ctags executable such as Universal Ctags.
+Headers appear only when the installed ctags can parse the filetype.
+Outliner reads headers with Vimscript, so it needs no external program, and `g:outliner_tex_headers` sets which LaTeX commands count as headers.
+
+Outliner lists headers and nothing else.
+Choose vim-markdown if you want folding and editing helpers for markdown, and Tagbar if you want one sidebar for code in many languages.
+
 ## Installation
 
 Requires Vim 8.1 or newer. Tested on Vim 9.2. Neovim has not been tested.
+
+Outliner is also listed on [vim.org](https://www.vim.org/scripts/script.php?script_id=6232) with a zip download.
 
 ### vim-plug
 
