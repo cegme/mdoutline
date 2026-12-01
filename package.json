@@ -1,16 +1,17 @@
 {
-  "name": "mdoutline",
+  "name": "outliner",
   "version": "1.3.0",
-  "description": "A NERDTree-like markdown outline viewer for Vim",
-  "main": "plugin/mdoutline.vim",
+  "description": "A NERDTree-like outline sidebar for markdown and LaTeX files in Vim",
+  "main": "plugin/outliner.vim",
   "repository": {
     "type": "git",
-    "url": "https://github.com/cegme/mdoutline.git"
+    "url": "https://github.com/cegme/outliner.git"
   },
   "keywords": [
     "vim",
     "plugin",
     "markdown",
+    "latex",
     "outline",
     "nerdtree",
     "table-of-contents"
@@ -18,9 +19,9 @@
   "author": "Christan Grant <https://github.com/cegme>",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/cegme/mdoutline/issues"
+    "url": "https://github.com/cegme/outliner/issues"
   },
-  "homepage": "https://github.com/cegme/mdoutline#readme",
+  "homepage": "https://github.com/cegme/outliner#readme",
   "devDependencies": {
     "@semantic-release/changelog": "^6.0.3",
     "@semantic-release/commit-analyzer": "^11.1.0",

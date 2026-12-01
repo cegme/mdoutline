@@ -1,0 +1,9 @@
+" Minimal vimrc used by scripts/make_demo.py to record the README demo.
+set nocompatible
+let &runtimepath = $DEMO_ROOT . ',' . &runtimepath
+set background=dark
+set noswapfile nobackup noruler noshowcmd laststatus=2 shortmess+=I
+set statusline=%f\ %m
+syntax on
+filetype plugin indent on
+runtime plugin/outliner.vim

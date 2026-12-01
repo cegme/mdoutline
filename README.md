@@ -1,65 +1,94 @@
-# MDOutline
+# Outliner
 
-A NERDTree-like markdown outline viewer for Vim that displays a hierarchical table of contents in a sidebar panel.
+[![Release](https://img.shields.io/github/v/release/cegme/outliner)](https://github.com/cegme/outliner/releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/cegme/outliner/release.yml?branch=main&label=build)](https://github.com/cegme/outliner/actions/workflows/release.yml)
+[![License: MIT](https://img.shields.io/github/license/cegme/outliner)](LICENSE)
+![Vim 8.1+](https://img.shields.io/badge/vim-8.1%2B-019733?logo=vim&logoColor=white)
+
+A table-of-contents sidebar for markdown and LaTeX files in Vim, in the style of NERDTree.
+The outline lists every header with indentation by level, and you jump to a header with Enter.
+
+![Outliner demo: the outline opens beside a markdown file, Enter jumps to a header, the outline refreshes on save, and a LaTeX file gets the same outline](site/demo.gif)
 
 ## Features
 
-- Outline generated from markdown headers (`#` to `######`), skipping code blocks
-- Indentation matching header level
-- Jump to a header with Enter or double-click
+- Markdown outline from `#` to `######` headers, skipping fenced code blocks
+- LaTeX outline from `\part` to `\subsubsection`, skipping comments and verbatim blocks
+- Configurable LaTeX header commands, so `\frametitle` or a custom `\mysection` can appear
+- Jump to a header with Enter or a double-click
 - Refresh on save
-- Sidebar position, width and initial cursor placement are configurable
-- Follows the markdown buffer you are editing and closes with it
-- Built-in help, press `?` in the outline
+- Follows the buffer you are editing and closes when that buffer is deleted
+- The cursor stays in the text when the outline opens, or goes to the outline with `g:outliner_focus`
+- Configurable side, width and keys
+- Pure Vimscript with no dependencies, loaded on demand through `autoload`
+- Press `?` in the outline to list its keys
 
 ## Installation
 
-### Using vim-plug
+Requires Vim 8.1 or newer. Tested on Vim 9.2. Neovim has not been tested.
+
+### vim-plug
+
 ```vim
-Plug 'cegme/mdoutline'
+Plug 'cegme/outliner'
 ```
 
-### Using Vundle
-```vim
-Plugin 'cegme/mdoutline'
-```
+### Vim 8 native packages
 
-### Using Pathogen
 ```bash
-cd ~/.vim/bundle && git clone https://github.com/cegme/mdoutline.git
+git clone https://github.com/cegme/outliner.git ~/.vim/pack/plugins/start/outliner
 ```
+
+### Vundle
+
+```vim
+Plugin 'cegme/outliner'
+```
+
+### Pathogen
+
+```bash
+cd ~/.vim/bundle && git clone https://github.com/cegme/outliner.git
+```
+
+## Quick start
+
+Open a `.md` or `.tex` file. The outline appears on the left.
+Press `<Leader>of` to move into it, `j` and `k` to pick a header, and `<Enter>` to jump.
+Press `<Leader>ot` to hide or show it.
 
 ## Usage
 
-MDOutline works automatically when you open markdown files:
+Outliner works automatically when you open a supported file:
 
-1. Open a markdown file (`.md` or `.markdown`).
-2. The outline sidebar opens (if `g:mdoutline_auto_open` is enabled). The cursor stays in the text unless `g:mdoutline_focus` is 1.
-3. Press `<Leader>mf` to move the cursor into the outline, and again to return to the text.
+1. Open a markdown or LaTeX file. Vim must detect the filetype as `markdown`, `tex` or `plaintex`.
+2. The outline sidebar opens if `g:outliner_auto_open` is enabled. The cursor stays in the text unless `g:outliner_focus` is 1.
+3. Press `<Leader>of` to move the cursor into the outline, and again to return to the text.
 4. Press `<Enter>` or double-click on a header to jump to it.
 5. The outline refreshes when you save the file.
 
-Closing the outline by hand (`q` or `:MDOutlineClose`) stops auto-open for the rest of the session. `:MDOutlineToggle` brings it back.
-The outline closes when its markdown buffer is deleted. `:q` in the text window exits Vim instead of leaving the outline alone.
+The outline follows the file you are editing. Switching from a markdown buffer to a LaTeX buffer rebuilds it with the LaTeX rules.
+Closing the outline by hand (`q` or `:OutlinerClose`) stops auto-open for the rest of the session. `:OutlinerToggle` brings it back.
+The outline closes when its buffer is deleted. `:q` in the text window exits Vim instead of leaving the outline alone.
 
 ## Commands
 
 | Command | Description |
 |---------|-------------|
-| `:MDOutlineToggle` | Toggle outline sidebar |
-| `:MDOutlineOpen` | Open outline sidebar |
-| `:MDOutlineClose` | Close outline sidebar |
-| `:MDOutlineRefresh` | Refresh outline content |
-| `:MDOutlineFocus` | Move the cursor between the outline and the text |
+| `:OutlinerToggle` | Toggle outline sidebar |
+| `:OutlinerOpen` | Open outline sidebar |
+| `:OutlinerClose` | Close outline sidebar |
+| `:OutlinerRefresh` | Refresh outline content |
+| `:OutlinerFocus` | Move the cursor between the outline and the text |
 
 ## Mappings
 
 | Mapping | Plug mapping | Action |
 |---------|--------------|--------|
-| `<Leader>mo` | `<Plug>(mdoutline-toggle)` | Toggle outline sidebar |
-| `<Leader>mf` | `<Plug>(mdoutline-focus)` | Move the cursor between outline and text |
+| `<Leader>ot` | `<Plug>(outliner-toggle)` | Toggle outline sidebar |
+| `<Leader>of` | `<Plug>(outliner-focus)` | Move the cursor between outline and text |
 
-The default keys are skipped when they are already mapped or when `g:mdoutline_no_mappings` is 1.
+The default keys are skipped when they are already mapped or when `g:outliner_no_mappings` is 1.
 Mapping the `<Plug>` names yourself also skips the default key.
 
 Within the outline window:
@@ -77,79 +106,105 @@ Add these to your `.vimrc`:
 
 ```vim
 " Sidebar width (default: 20)
-let g:mdoutline_width = 40
+let g:outliner_width = 40
 
 " Sidebar position: 'left' or 'right' (default: 'left')
-let g:mdoutline_position = 'right'
+let g:outliner_position = 'right'
 
-" Auto-open outline for markdown files (default: 1)
-let g:mdoutline_auto_open = 0
+" Open the outline when a supported file is entered (default: 1)
+let g:outliner_auto_open = 0
+
+" Filetypes that get an outline (default: markdown, tex and plaintex)
+let g:outliner_filetypes = ['markdown']
 
 " Put the cursor in the outline when it opens (default: 0, stay in the text)
-let g:mdoutline_focus = 1
+let g:outliner_focus = 1
 
 " Skip the default <Leader> mappings (default: 0)
-let g:mdoutline_no_mappings = 1
-nmap <Leader>t <Plug>(mdoutline-toggle)
-nmap <Leader>T <Plug>(mdoutline-focus)
+let g:outliner_no_mappings = 1
+nmap <Leader>t <Plug>(outliner-toggle)
+nmap <Leader>T <Plug>(outliner-focus)
 
 " Replace the keys for outline-window actions: jump, refresh, close, help
-let g:mdoutline_mappings = {'jump': ['<CR>', 'o'], 'close': ['q', '<Esc>']}
+let g:outliner_mappings = {'jump': ['<CR>', 'o'], 'close': ['q', '<Esc>']}
 ```
 
 The help text in the outline lists the keys currently in use.
 
-Requires Vim 8.1 or Neovim.
+## LaTeX
+
+The outline lists these commands by default, from shallowest to deepest.
+
+| Command | Level |
+|---------|-------|
+| `\part` | 1 |
+| `\chapter` | 2 |
+| `\section` | 3 |
+| `\subsection` | 4 |
+| `\subsubsection` | 5 |
+
+`\paragraph` (level 6) and `\subparagraph` (level 7) are not listed by default, because many papers use them for run-in labels such as "Goal." and "Procedure.".
+Add them with `let g:outliner_tex_headers = {'paragraph': 6, 'subparagraph': 7}`.
+
+The starred form (`\section*{Title}`) and the short-title form (`\section[Short]{Long}`) are both read.
+The command must start the line. Commented lines and the `verbatim`, `Verbatim`, `lstlisting`, `minted` and `comment` environments are skipped.
+Common markup in a title is cleaned for display, so `\emph{and}` becomes `and` and `\&` becomes `&`.
+
+Documents use different sets of commands, so `g:outliner_tex_headers` maps a command name to a level.
+Entries are merged over the defaults. Only the order of the levels matters, and a level of 0 hides a command.
+
+```vim
+" Beamer slides: show frame titles one level below sections
+let g:outliner_tex_headers = {'frametitle': 4}
+
+" A class with its own sectioning command, and paragraph headings listed too
+let g:outliner_tex_headers = {'mysection': 3, 'paragraph': 6}
+
+" Hide \part in a book
+let g:outliner_tex_headers = {'part': 0}
+```
+
+A header is indented one step under the closest earlier header with a smaller level.
+A paper that uses `\section` and `\subsection` starts at the left edge, and a level that the file skips leaves no gap.
+Changing `g:outliner_tex_headers` takes effect at the next `:OutlinerRefresh` or save.
 
 ## Example
 
-When viewing a markdown file like this:
+A markdown file like this:
+
 ```markdown
 # Introduction
 Some content here...
 
 ## Getting Started
-More content...
 
 ### Prerequisites
-Details...
 
 ### Installation
-Steps...
 
 ## Usage
-How to use...
 
 # Other stuff
-Here is the other stuff.
 ```
 
-The outline sidebar will show:
+and a LaTeX file like this:
+
+```latex
+\section{Introduction}
+\subsection{Getting Started}
+\subsubsection{Prerequisites}
+\subsection{Usage}
+\section{Other stuff}
+```
+
+both give this outline:
+
 ```
 Press ? for help
 
 Introduction
   Getting Started
-    Prerequisites  
-    Installation
-  Usage
-Other stuff
-```
-
-When you press `?` for help, the outline will display:
-```
-" ====== MDOutline Help ======
-" ? : toggle this help
-" <enter> : jump to header
-" <2-click> : jump to header
-" r : refresh outline
-" q : close outline window
-" ============================
-
-Introduction
-  Getting Started
-    Prerequisites  
-    Installation
+    Prerequisites
   Usage
 Other stuff
 ```
@@ -158,9 +213,13 @@ Other stuff
 
 Run the tests with `test/run.sh`. They start Vim with `-u NONE` and check the outline buffer after each command.
 
+The landing page is `site/index.html`. `scripts/publish_site.sh --push` copies `site/` to the root of the `gh-pages` branch, which GitHub Pages serves.
+
+The plugin itself is Vimscript only. The demo GIF is recorded from the real plugin by a developer script, `uv run scripts/make_demo.py`, which is not loaded by the plugin. Run it again after changing the interface.
+
 ### Automated Versioning
 
-This plugin uses [semantic-release](https://github.com/semantic-release/semantic-release) for automated version management and releases. All version numbers across `package.json`, `package-lock.json`, and `plugin/mdoutline.vim` are automatically synchronized during releases.
+This plugin uses [semantic-release](https://github.com/semantic-release/semantic-release) for automated version management and releases. All version numbers across `package.json`, `package-lock.json`, and `plugin/outliner.vim` are automatically synchronized during releases.
 
 ### Commit Message Format
 
@@ -176,4 +235,4 @@ Releases are automatically created when commits are pushed to the `main` branch,
 
 ## License
 
-MIT License
+MIT. See [LICENSE](LICENSE).

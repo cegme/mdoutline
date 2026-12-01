@@ -7,8 +7,8 @@ module.exports = {
     const version = nextRelease.version;
     logger.log(`Updating all files to version ${version}`);
     
-    // Update plugin/mdoutline.vim version comment and variable
-    const pluginPath = path.join(process.cwd(), 'plugin/mdoutline.vim');
+    // Update plugin/outliner.vim version comment and variable
+    const pluginPath = path.join(process.cwd(), 'plugin/outliner.vim');
     let pluginContent = fs.readFileSync(pluginPath, 'utf8');
     
     // Update version comment
@@ -19,12 +19,12 @@ module.exports = {
     
     // Update version variable
     pluginContent = pluginContent.replace(
-      /let g:mdoutline_version = '.+'/,
-      `let g:mdoutline_version = '${version}'`
+      /let g:outliner_version = '.+'/,
+      `let g:outliner_version = '${version}'`
     );
     
     fs.writeFileSync(pluginPath, pluginContent);
-    logger.log('Updated plugin/mdoutline.vim version');
+    logger.log('Updated plugin/outliner.vim version');
     
     // Update package.json version
     const packagePath = path.join(process.cwd(), 'package.json');

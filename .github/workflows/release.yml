@@ -52,5 +52,5 @@ jobs:
 
       - name: Test plugin syntax
         run: |
-          vim -c 'source plugin/mdoutline.vim' -c 'qa!' || echo "Plugin loaded successfully"
-          vim -c 'source autoload/mdoutline.vim' -c 'qa!' || echo "Autoload loaded successfully"
+          vim -c 'source plugin/outliner.vim' -c 'qa!' || echo "Plugin loaded successfully"
+          vim -c 'source autoload/outliner.vim' -c 'qa!' || echo "Autoload loaded successfully"

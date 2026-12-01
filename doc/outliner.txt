@@ -1,0 +1,199 @@
+*outliner.txt*    Outline sidebar for markdown and LaTeX files
+
+                    OUTLINER - TABLE OF CONTENTS
+
+Outliner shows a hierarchical table of contents for markdown and LaTeX files
+in a sidebar, in the style of NERDTree. It is written in Vimscript and needs
+no other software.
+
+==============================================================================
+CONTENTS                                                    *outliner-contents*
+
+1. Introduction .................... |outliner-introduction|
+2. Installation .................... |outliner-installation|
+3. Usage ........................... |outliner-usage|
+4. Commands ........................ |outliner-commands|
+5. Configuration ................... |outliner-configuration|
+6. Mappings ........................ |outliner-mappings|
+7. LaTeX ........................... |outliner-latex|
+
+==============================================================================
+1. INTRODUCTION                                        *outliner-introduction*
+
+Outliner lists the headers of the current markdown or LaTeX file in a sidebar.
+Pressing Enter on an entry moves the cursor to that header in the text.
+
+Features:
+- Markdown outline from # to ###### headers, skipping fenced code blocks
+- LaTeX outline from \part to \subsubsection, skipping comments and verbatim
+  environments
+- Configurable LaTeX header commands
+- Jump to a header with Enter or a double-click
+- Refresh when the file is saved
+- The outline follows the buffer being edited and closes with it
+- Configurable position, width, initial cursor placement and keys
+
+Requires Vim 8.1 or newer.
+
+==============================================================================
+2. INSTALLATION                                        *outliner-installation*
+
+Using vim-plug: >
+    Plug 'cegme/outliner'
+<
+
+Using Vundle: >
+    Plugin 'cegme/outliner'
+<
+
+Using Vim 8 packages: >
+    git clone https://github.com/cegme/outliner.git \
+        ~/.vim/pack/plugins/start/outliner
+<
+
+Using Pathogen: >
+    cd ~/.vim/bundle && git clone https://github.com/cegme/outliner.git
+<
+
+==============================================================================
+3. USAGE                                                      *outliner-usage*
+
+Outliner opens the sidebar when you enter a buffer whose 'filetype' is in
+|g:outliner_filetypes|. The cursor stays in the text unless |g:outliner_focus|
+is 1.
+
+Basic workflow:
+1. Open a markdown or LaTeX file
+2. The outline sidebar appears if |g:outliner_auto_open| is enabled
+3. Press <Leader>of to move the cursor into the outline
+4. Press Enter or double-click to jump to a header
+5. The outline updates when you save the file
+
+The outline follows the buffer you are editing. Moving from a markdown buffer
+to a LaTeX buffer rebuilds it with the LaTeX rules.
+
+Closing the outline by hand stops auto-open for the rest of the session. The
+outline closes when its text buffer is deleted. Quitting the text window with
+|:quit| exits Vim instead of leaving the outline alone. |:bdelete| and
+|:close| keep Vim open and close the outline.
+
+==============================================================================
+4. COMMANDS                                                *outliner-commands*
+
+                                                           *:OutlinerToggle*
+:OutlinerToggle         Toggle the outline sidebar open or closed
+
+                                                             *:OutlinerOpen*
+:OutlinerOpen           Open the outline sidebar
+
+                                                            *:OutlinerClose*
+:OutlinerClose          Close the outline sidebar
+
+                                                          *:OutlinerRefresh*
+:OutlinerRefresh        Refresh the outline content
+
+                                                            *:OutlinerFocus*
+:OutlinerFocus          Move the cursor to the outline, or back to the text
+                        when it is already in the outline. Opens the outline
+                        first when it is closed.
+
+==============================================================================
+5. CONFIGURATION                                      *outliner-configuration*
+
+                                                          *g:outliner_width*
+g:outliner_width        Width of the outline sidebar in columns
+                        Default: 20
+
+                                                       *g:outliner_position*
+g:outliner_position     Position of the sidebar ('left' or 'right')
+                        Default: 'left'
+
+                                                      *g:outliner_auto_open*
+g:outliner_auto_open    Open the outline when a supported buffer is entered.
+                        Closing the outline by hand stops auto-open until
+                        |:OutlinerToggle| or |:OutlinerOpen| is used again.
+                        Default: 1
+
+                                                      *g:outliner_filetypes*
+g:outliner_filetypes    List of 'filetype' values that get an outline. The
+                        supported values are 'markdown', 'tex' and 'plaintex'.
+                        Default: ['markdown', 'tex', 'plaintex']
+
+                                                          *g:outliner_focus*
+g:outliner_focus        Put the cursor in the outline when it opens. When 0
+                        the cursor stays in the text.
+                        Default: 0
+
+                                                     *g:outliner_no_mappings*
+g:outliner_no_mappings  Do not define <Leader>ot and <Leader>of.
+                        Default: 0
+
+                                                        *g:outliner_mappings*
+g:outliner_mappings     Dictionary replacing the keys of outline window
+                        actions. The actions are jump, refresh, close and
+                        help. Each value is a list of keys. >
+                            let g:outliner_mappings = {'jump': ['<CR>', 'o']}
+<
+                                                     *g:outliner_tex_headers*
+g:outliner_tex_headers  Dictionary of LaTeX command names and levels. See
+                        |outliner-latex|.
+                        Default: {}
+
+Example configuration in your .vimrc: >
+    let g:outliner_width = 40
+    let g:outliner_position = 'right'
+    let g:outliner_auto_open = 0
+<
+
+==============================================================================
+6. MAPPINGS                                                *outliner-mappings*
+
+Default mappings:
+<Leader>ot              Toggle the outline sidebar  <Plug>(outliner-toggle)
+<Leader>of              Move the cursor between outline and text
+                                                    <Plug>(outliner-focus)
+
+A default key is skipped when it is already mapped, or when the <Plug> name
+is mapped to another key. Set |g:outliner_no_mappings| to skip both.
+
+Mappings within the outline window:
+<CR>, <2-LeftMouse>     Jump to the header under the cursor
+r                       Refresh the outline
+q                       Close the outline window
+?                       Toggle help text
+
+Override the keys with |g:outliner_mappings|, or the global mapping: >
+    nmap <Leader>t <Plug>(outliner-toggle)
+<
+
+==============================================================================
+7. LATEX                                                      *outliner-latex*
+
+These commands are listed by default. The level only sets the order.
+
+    \part 1, \chapter 2, \section 3, \subsection 4, \subsubsection 5
+
+\paragraph (6) and \subparagraph (7) are off by default because many papers
+use them for run-in labels. Add them with the setting below.
+
+The starred form \section*{Title} and the short-title form
+\section[Short]{Long} are both read. The command must start the line.
+Commented lines and the verbatim, Verbatim, lstlisting, minted and comment
+environments are skipped. Common markup in a title is cleaned for display, so
+\emph{and} becomes and, and \& becomes &.
+
+|g:outliner_tex_headers| maps a command name, without the backslash, to a
+level. The entries are merged over the defaults, and a level of 0 hides a
+command. >
+    " Beamer slides
+    let g:outliner_tex_headers = {'frametitle': 4}
+    " A class with its own command, and paragraph headings listed too
+    let g:outliner_tex_headers = {'mysection': 3, 'paragraph': 6}
+<
+A header is indented one step under the closest earlier header with a smaller
+level. A paper with only \section and \subsection starts at the left edge, and
+a level the file skips leaves no gap. A change to
+|g:outliner_tex_headers| applies at the next |:OutlinerRefresh| or save.
+
+==============================================================================
+vim:tw=78:ts=8:ft=help:norl:

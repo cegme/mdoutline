@@ -13,7 +13,7 @@
     [
       "@semantic-release/git",
       {
-        "assets": ["CHANGELOG.md", "plugin/mdoutline.vim", "package.json", "package-lock.json"],
+        "assets": ["CHANGELOG.md", "plugin/outliner.vim", "package.json", "package-lock.json"],
         "message": "chore(release): ${nextRelease.version} [skip ci]\n\n${nextRelease.notes}"
       }
     ],
