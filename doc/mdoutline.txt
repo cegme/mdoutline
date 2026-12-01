@@ -36,15 +36,15 @@ Features:
 2. INSTALLATION                                        *mdoutline-installation*
 
 Using vim-plug: >
-    Plug 'your-username/mdoutline'
+    Plug 'cegme/mdoutline'
 <
 
 Using Vundle: >
-    Plugin 'your-username/mdoutline'
+    Plugin 'cegme/mdoutline'
 <
 
 Using Pathogen: >
-    cd ~/.vim/bundle && git clone https://github.com/your-username/mdoutline.git
+    cd ~/.vim/bundle && git clone https://github.com/cegme/mdoutline.git
 <
 
 ==============================================================================
@@ -56,7 +56,7 @@ will automatically open the outline sidebar when you open a .md file.
 Basic workflow:
 1. Open a markdown file with headers
 2. The outline sidebar appears automatically (if auto_open is enabled)
-3. Navigate through the outline using arrow keys
+3. Press <Leader>mf to move the cursor into the outline
 4. Press Enter or double-click to jump to a header
 5. The outline updates automatically when you save the file
 
@@ -75,12 +75,17 @@ Basic workflow:
                                                           *:MDOutlineRefresh*
 :MDOutlineRefresh       Refresh the outline content
 
+                                                            *:MDOutlineFocus*
+:MDOutlineFocus         Move the cursor to the outline, or back to the text
+                        when it is already in the outline. Opens the outline
+                        first when it is closed.
+
 ==============================================================================
 5. CONFIGURATION                                      *mdoutline-configuration*
 
                                                           *g:mdoutline_width*
 g:mdoutline_width       Width of the outline sidebar in columns
-                        Default: 30
+                        Default: 20
 
                                                        *g:mdoutline_position*
 g:mdoutline_position    Position of the sidebar ('left' or 'right')
@@ -88,7 +93,25 @@ g:mdoutline_position    Position of the sidebar ('left' or 'right')
 
                                                       *g:mdoutline_auto_open*
 g:mdoutline_auto_open   Automatically open outline when opening markdown files
+                        Closing the outline by hand stops auto-open until
+                        |:MDOutlineToggle| or |:MDOutlineOpen| is used again.
                         Default: 1 (enabled)
+
+                                                          *g:mdoutline_focus*
+g:mdoutline_focus       Put the cursor in the outline when it opens. When 0
+                        the cursor stays in the text.
+                        Default: 0
+
+                                                     *g:mdoutline_no_mappings*
+g:mdoutline_no_mappings Do not define <Leader>mo and <Leader>mf.
+                        Default: 0
+
+                                                        *g:mdoutline_mappings*
+g:mdoutline_mappings    Dictionary replacing the keys of outline window
+                        actions. The actions are jump, refresh, close and
+                        help. Each value is a list of keys. >
+                            let g:mdoutline_mappings = {'jump': ['<CR>', 'o']}
+<
 
 Example configuration in your .vimrc: >
     let g:mdoutline_width = 40
@@ -99,17 +122,22 @@ Example configuration in your .vimrc: >
 ==============================================================================
 6. MAPPINGS                                                *mdoutline-mappings*
 
-Default mapping:
-<Leader>mo              Toggle the outline sidebar
+Default mappings:
+<Leader>mo              Toggle the outline sidebar  <Plug>(mdoutline-toggle)
+<Leader>mf              Move the cursor between outline and text
+                                                    <Plug>(mdoutline-focus)
+
+A default key is skipped when it is already mapped, or when the <Plug> name
+is mapped to another key. Set |g:mdoutline_no_mappings| to skip both.
 
 Mappings within the outline window:
-<CR>                    Jump to the header under cursor
-<2-LeftMouse>          Jump to the header under cursor (double-click)
-q                       Close the outline window
+<CR>, <2-LeftMouse>     Jump to the header under the cursor
 r                       Refresh the outline
+q                       Close the outline window
+?                       Toggle help text
 
-You can override the default mapping in your .vimrc: >
-    nmap <Leader>mt :MDOutlineToggle<CR>
+Override the keys with |g:mdoutline_mappings|, or the global mapping: >
+    nmap <Leader>mt <Plug>(mdoutline-toggle)
 <
 
 ==============================================================================

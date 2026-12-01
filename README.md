@@ -4,14 +4,13 @@ A NERDTree-like markdown outline viewer for Vim that displays a hierarchical tab
 
 ## Features
 
-- **Automatic outline generation** from markdown headers (`#`, `##`, `###`, etc.)
-- **Hierarchical display** with proper indentation matching header levels  
-- **Quick navigation** - jump to any header with Enter or double-click
-- **Auto-refresh** when the markdown file is saved
-- ⚙️ **Configurable** sidebar position (left/right) and width
-- **Simple shortcuts** for toggling and navigation
-- **Built-in help system** - press `?` to toggle help within outline window
-- **Smart buffer management** with automatic cleanup and conflict prevention
+- Outline generated from markdown headers (`#` to `######`), skipping code blocks
+- Indentation matching header level
+- Jump to a header with Enter or double-click
+- Refresh on save
+- Sidebar position, width and initial cursor placement are configurable
+- Follows the markdown buffer you are editing and closes with it
+- Built-in help, press `?` in the outline
 
 ## Installation
 
@@ -34,11 +33,14 @@ cd ~/.vim/bundle && git clone https://github.com/cegme/mdoutline.git
 
 MDOutline works automatically when you open markdown files:
 
-1. Open a markdown file (`.md`) 
-2. The outline sidebar opens automatically (if `g:mdoutline_auto_open` is enabled)
-3. Navigate through headers using arrow keys
-4. Press `<Enter>` or double-click to jump to a header
-5. Outline refreshes automatically when you save the file
+1. Open a markdown file (`.md` or `.markdown`).
+2. The outline sidebar opens (if `g:mdoutline_auto_open` is enabled). The cursor stays in the text unless `g:mdoutline_focus` is 1.
+3. Press `<Leader>mf` to move the cursor into the outline, and again to return to the text.
+4. Press `<Enter>` or double-click on a header to jump to it.
+5. The outline refreshes when you save the file.
+
+Closing the outline by hand (`q` or `:MDOutlineClose`) stops auto-open for the rest of the session. `:MDOutlineToggle` brings it back.
+The outline closes when its markdown buffer is deleted. `:q` in the text window exits Vim instead of leaving the outline alone.
 
 ## Commands
 
@@ -48,33 +50,26 @@ MDOutline works automatically when you open markdown files:
 | `:MDOutlineOpen` | Open outline sidebar |
 | `:MDOutlineClose` | Close outline sidebar |
 | `:MDOutlineRefresh` | Refresh outline content |
+| `:MDOutlineFocus` | Move the cursor between the outline and the text |
 
-## Default Mappings
+## Mappings
 
-| Mapping | Action |
-|---------|---------|
-| `<Leader>mo` | Toggle outline sidebar |
+| Mapping | Plug mapping | Action |
+|---------|--------------|--------|
+| `<Leader>mo` | `<Plug>(mdoutline-toggle)` | Toggle outline sidebar |
+| `<Leader>mf` | `<Plug>(mdoutline-focus)` | Move the cursor between outline and text |
 
-### Within outline window:
-| Mapping | Action |
-|---------|---------|
-| `<Enter>` | Jump to header |
-| `<2-LeftMouse>` | Jump to header (double-click) |
-| `q` | Close outline window |
+The default keys are skipped when they are already mapped or when `g:mdoutline_no_mappings` is 1.
+Mapping the `<Plug>` names yourself also skips the default key.
+
+Within the outline window:
+
+| Key | Action |
+|-----|--------|
+| `<Enter>`, `<2-LeftMouse>` | Jump to header |
 | `r` | Refresh outline |
+| `q` | Close outline window |
 | `?` | Toggle help text |
-
-### Window Navigation:
-| Mapping | Action |
-|---------|---------|
-| `<Ctrl-w>h` | Move to left window |
-| `<Ctrl-w>l` | Move to right window |
-| `<Ctrl-w>j` | Move to window below |
-| `<Ctrl-w>k` | Move to window above |
-| `<Ctrl-w><Left>` | Move to left window |
-| `<Ctrl-w><Right>` | Move to right window |
-| `<Ctrl-w><Down>` | Move to window below |
-| `<Ctrl-w><Up>` | Move to window above |
 
 ## Configuration
 
@@ -84,15 +79,27 @@ Add these to your `.vimrc`:
 " Sidebar width (default: 20)
 let g:mdoutline_width = 40
 
-" Sidebar position: 'left' or 'right' (default: 'left')  
+" Sidebar position: 'left' or 'right' (default: 'left')
 let g:mdoutline_position = 'right'
 
 " Auto-open outline for markdown files (default: 1)
 let g:mdoutline_auto_open = 0
 
-" Custom toggle mapping
-nmap <Leader>mt :MDOutlineToggle<CR>
+" Put the cursor in the outline when it opens (default: 0, stay in the text)
+let g:mdoutline_focus = 1
+
+" Skip the default <Leader> mappings (default: 0)
+let g:mdoutline_no_mappings = 1
+nmap <Leader>t <Plug>(mdoutline-toggle)
+nmap <Leader>T <Plug>(mdoutline-focus)
+
+" Replace the keys for outline-window actions: jump, refresh, close, help
+let g:mdoutline_mappings = {'jump': ['<CR>', 'o'], 'close': ['q', '<Esc>']}
 ```
+
+The help text in the outline lists the keys currently in use.
+
+Requires Vim 8.1 or Neovim.
 
 ## Example
 
@@ -148,6 +155,8 @@ Other stuff
 ```
 
 ## Development
+
+Run the tests with `test/run.sh`. They start Vim with `-u NONE` and check the outline buffer after each command.
 
 ### Automated Versioning
 
