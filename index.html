@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>outliner: an outline sidebar for markdown and LaTeX in Vim</title>
+<meta name="description" content="A table-of-contents sidebar for markdown and LaTeX files in Vim. Written in Vimscript, with configurable LaTeX header commands.">
+<meta property="og:title" content="outliner">
+<meta property="og:description" content="A table-of-contents sidebar for markdown and LaTeX files in Vim.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://ceg.me/outliner/">
+<meta property="og:url" content="https://ceg.me/outliner/">
+<meta property="og:image" content="https://ceg.me/outliner/demo.gif">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b7a3b'/%3E%3Crect x='6' y='7' width='20' height='3.5' fill='white'/%3E%3Crect x='11' y='14' width='15' height='3.5' fill='white'/%3E%3Crect x='16' y='21' width='10' height='3.5' fill='white'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f5f6f2;
+    --ink: #1e2320;
+    --mute: #566059;
+    --rule: #b3bcb0;
+    --link: #0b7a3b;
+    --tag: #4b4fa6;
+    --code: #e8ebe3;
+    --mono: ui-monospace, "SF Mono", Menlo, "JetBrains Mono", Consolas, "Liberation Mono", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14181a;
+      --ink: #d8dfda;
+      --mute: #97a39b;
+      --rule: #3a4440;
+      --link: #4cc17b;
+      --tag: #9aa5ff;
+      --code: #1d2326;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    padding: 2.5rem 1.25rem 4rem;
+    color: var(--ink);
+    font: 15px/1.65 var(--mono);
+    -webkit-text-size-adjust: 100%;
+  }
+  main { max-width: 78ch; margin: 0 auto; }
+  a { color: var(--link); text-underline-offset: 3px; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--tag); outline-offset: 3px; }
+  p { margin: 0 0 1rem; }
+  code, kbd { font-family: inherit; }
+  code { background: var(--code); padding: 0.1em 0.35em; border-radius: 3px; }
+
+  h1 {
+    margin: 0 0 1rem;
+    font-size: clamp(2.8rem, 11vw, 5rem);
+    line-height: 1;
+    font-weight: 800;
+    letter-spacing: -0.045em;
+  }
+  .cursor {
+    display: inline-block;
+    width: 0.52em;
+    height: 0.82em;
+    margin-left: 0.08em;
+    background: var(--link);
+    vertical-align: -0.04em;
+  }
+  .lead { font-size: 1.15rem; line-height: 1.5; margin-bottom: 0.5rem; text-wrap: balance; }
+  .sub { color: var(--mute); margin-bottom: 1.25rem; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin: 0 0 2rem; padding: 0; list-style: none; }
+
+  figure { margin: 0 0 1.5rem; }
+  figure img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
+  figcaption { margin-top: 0.5rem; color: var(--mute); font-size: 0.9rem; }
+  .file { color: var(--mute); font-size: 0.9rem; margin-bottom: 0.25rem; }
+
+  h2 {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0 1rem;
+    margin: 3.25rem 0 1.25rem;
+    padding-top: 0.6rem;
+    border-top: 3px double var(--rule);
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+  .tag { color: var(--tag); font-size: 0.85rem; font-weight: 400; text-decoration: none; }
+  .tag:hover { text-decoration: underline; }
+
+  pre {
+    margin: 0 0 1.25rem;
+    padding: 0.85rem 1rem;
+    overflow-x: auto;
+    background: var(--code);
+    font: inherit;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .copy { position: relative; }
+  .copy button {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    padding: 0.15rem 0.6rem;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .copy pre { padding-right: 5rem; }
+
+  @media (max-width: 640px) {
+    figure { overflow-x: auto; }
+    figure img { width: auto; min-width: 640px; }
+  }
+
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+  @media (max-width: 640px) { .pair { grid-template-columns: 1fr; } }
+
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1.5rem; margin: 0 0 1.25rem; }
+  dt { color: var(--ink); }
+  dd { margin: 0; color: var(--ink); }
+  dl.settings { grid-template-columns: 24ch 1fr; }
+  dl.settings dt { color: var(--link); }
+  @media (max-width: 640px) {
+    dl, dl.settings { grid-template-columns: 1fr; gap: 0; }
+    dd { margin-bottom: 0.75rem; }
+  }
+  kbd { background: var(--code); padding: 0.1em 0.4em; border-radius: 3px; }
+
+  footer { margin-top: 3.5rem; padding-top: 0.6rem; border-top: 3px double var(--rule); color: var(--mute); font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>outliner<span class="cursor" aria-hidden="true"></span></h1>
+  <p class="lead">A table-of-contents sidebar for markdown and LaTeX files in Vim.</p>
+  <p class="sub">Written in Vimscript. Needs Vim 8.1 or newer and nothing else.</p>
+  <ul class="links">
+    <li><a href="https://github.com/cegme/outliner">Source on GitHub</a></li>
+    <li><a href="https://github.com/cegme/outliner/releases">Releases</a></li>
+    <li><a href="https://github.com/cegme/outliner/blob/main/doc/outliner.txt">Vim help file</a></li>
+  </ul>
+  <figure>
+    <img src="demo.gif" width="840" height="524" alt="Vim with a markdown file and the outline on the left. The cursor moves into the outline, Enter jumps to a header, a new header appears in the outline after saving, and a LaTeX file gets the same outline.">
+  </figure>
+</header>
+
+<h2 id="install"><span>Install</span><a class="tag" href="#install">*outliner-install*</a></h2>
+<div class="copy">
+<pre id="plug">Plug 'cegme/outliner'</pre>
+<button type="button" data-target="plug">Copy</button>
+</div>
+<p>With Vim 8 packages and no plugin manager:</p>
+<div class="copy">
+<pre id="clone">git clone https://github.com/cegme/outliner.git \
+    ~/.vim/pack/plugins/start/outliner</pre>
+<button type="button" data-target="clone">Copy</button>
+</div>
+<p>Open a <code>.md</code> or <code>.tex</code> file. The outline appears on the left and the cursor stays in your text.</p>
+
+<h2 id="use"><span>Use</span><a class="tag" href="#use">*outliner-use*</a></h2>
+<dl>
+  <dt><kbd>&lt;Leader&gt;ot</kbd></dt><dd>Show or hide the outline.</dd>
+  <dt><kbd>&lt;Leader&gt;of</kbd></dt><dd>Move the cursor into the outline, and back to the text.</dd>
+</dl>
+<p>Inside the outline:</p>
+<dl>
+  <dt><kbd>Enter</kbd></dt><dd>Jump to the header. A double-click does the same.</dd>
+  <dt><kbd>r</kbd></dt><dd>Refresh the outline.</dd>
+  <dt><kbd>q</kbd></dt><dd>Close it.</dd>
+  <dt><kbd>?</kbd></dt><dd>List the keys in use.</dd>
+</dl>
+<p>The outline refreshes when you save. It follows the file you are editing and closes when that file is closed. <code>:q</code> in the text window exits Vim instead of leaving the outline alone.</p>
+<figure>
+  <img src="follow.gif" width="840" height="524" loading="lazy" alt="Switching between a LaTeX file and a markdown file changes the outline. Deleting each buffer with :bd shows the outline of the file you land on, and deleting the last file closes the outline.">
+  <figcaption>Switching files and closing them with <code>:bd</code>.</figcaption>
+</figure>
+
+<h2 id="languages"><span>Markdown and LaTeX</span><a class="tag" href="#languages">*outliner-languages*</a></h2>
+<p>Markdown headers from <code>#</code> to <code>######</code> are listed, and fenced code is skipped. In LaTeX, <code>\part</code> through <code>\subsubsection</code> are listed, and comments and verbatim blocks are skipped. A header is indented under the closest earlier header with a smaller level.</p>
+<div class="pair">
+  <div>
+    <div class="file">notes.md</div>
+<pre># Introduction
+
+## Getting Started
+
+### Prerequisites
+
+### Installation
+
+## Usage
+
+# Other stuff</pre>
+  </div>
+  <div>
+    <div class="file">paper.tex</div>
+<pre>\section{Introduction}
+
+\subsection{Getting Started}
+
+\subsubsection{Prerequisites}
+
+\subsubsection{Installation}
+
+\subsection{Usage}
+
+\section{Other stuff}</pre>
+  </div>
+</div>
+<p>Both give this outline:</p>
+<pre>Introduction
+  Getting Started
+    Prerequisites
+    Installation
+  Usage
+Other stuff</pre>
+
+<h2 id="latex"><span>LaTeX header commands</span><a class="tag" href="#latex">*outliner-latex*</a></h2>
+<p>Class files and slide decks use different sectioning commands. <code>g:outliner_tex_headers</code> maps a command name to a level. Entries merge over the defaults, only the order of the levels matters, and a level of 0 hides a command.</p>
+<pre>" Beamer slides
+let g:outliner_tex_headers = {'frametitle': 4}
+
+" A command from your class file, and run-in paragraph headings
+let g:outliner_tex_headers = {'mysection': 3, 'paragraph': 6}
+
+" Hide \part in a book
+let g:outliner_tex_headers = {'part': 0}</pre>
+<p><code>\paragraph</code> and <code>\subparagraph</code> are off by default. Many papers use them for run-in labels such as "Goal." and "Procedure.", which would crowd the outline.</p>
+<figure>
+  <img src="latex-config.gif" width="840" height="524" loading="lazy" alt="A LaTeX paper outline. Setting paragraph to level 6 adds the run-in headings, adding mysection at level 3 lists a custom command, and setting subsection to 0 hides the subsections.">
+  <figcaption>Changing <code>g:outliner_tex_headers</code> and refreshing.</figcaption>
+</figure>
+
+<h2 id="settings"><span>Settings</span><a class="tag" href="#settings">*outliner-settings*</a></h2>
+<p>Put these in your <code>.vimrc</code>.</p>
+<dl class="settings">
+  <dt>g:outliner_width</dt><dd>Sidebar width in columns. Default 20.</dd>
+  <dt>g:outliner_position</dt><dd><code>'left'</code> or <code>'right'</code>. Default <code>'left'</code>.</dd>
+  <dt>g:outliner_auto_open</dt><dd>Open the outline when a supported file is entered. Default 1.</dd>
+  <dt>g:outliner_focus</dt><dd>Put the cursor in the outline when it opens. Default 0, so the cursor stays in the text.</dd>
+  <dt>g:outliner_filetypes</dt><dd>Filetypes that get an outline. Default <code>['markdown', 'tex', 'plaintex']</code>.</dd>
+  <dt>g:outliner_tex_headers</dt><dd>LaTeX command names and levels, described above.</dd>
+  <dt>g:outliner_mappings</dt><dd>Replace the keys inside the outline, for example <code>{'jump': ['&lt;CR&gt;', 'o']}</code>.</dd>
+  <dt>g:outliner_no_mappings</dt><dd>Set to 1 to skip the default <code>&lt;Leader&gt;</code> keys. Map <code>&lt;Plug&gt;(outliner-toggle)</code> and <code>&lt;Plug&gt;(outliner-focus)</code> yourself.</dd>
+</dl>
+<figure>
+  <img src="options.gif" width="840" height="524" loading="lazy" alt="The outline moves to the right side at 30 columns wide. With focus set to 1 the cursor goes into the outline when it opens, and Enter jumps back to the text.">
+  <figcaption>Moving the sidebar and changing where the cursor goes.</figcaption>
+</figure>
+
+<footer>
+  <p>MIT license. Copyright 2026 Christan Grant. <a href="https://github.com/cegme/outliner/issues">Report a problem</a>.</p>
+</footer>
+
+</main>
+<script>
+  document.querySelectorAll('.copy button').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var text = document.getElementById(button.dataset.target).textContent;
+      navigator.clipboard.writeText(text).then(function () {
+        button.textContent = 'Copied';
+        setTimeout(function () { button.textContent = 'Copy'; }, 1500);
+      });
+    });
+  });
+</script>
+</body>
+</html>
