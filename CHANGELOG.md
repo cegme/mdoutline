@@ -1,3 +1,14 @@
+## [2.0.0](https://github.com/cegme/outliner/compare/v1.3.0...v2.0.0) (2026-12-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* the plugin, commands, options, <Plug> names and default mappings are renamed from mdoutline to outliner. Update g:mdoutline_* settings to g:outliner_*, :MDOutline* commands to :Outliner*, and <Leader>mo and <Leader>mf to <Leader>ot and <Leader>of.
+
+### Features
+
+* rename to outliner, add LaTeX support and a landing page ([12508db](https://github.com/cegme/outliner/commit/12508db592eb222c36f6d3d90401c162a8ff66a4))
+
 ## [1.3.0](https://github.com/cegme/mdoutline/compare/v1.2.1...v1.3.0) (2026-12-01)
 
 

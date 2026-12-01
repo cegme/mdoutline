@@ -1,6 +1,6 @@
 {
   "name": "outliner",
-  "version": "1.3.0",
+  "version": "2.0.0",
   "description": "A NERDTree-like outline sidebar for markdown and LaTeX files in Vim",
   "main": "plugin/outliner.vim",
   "repository": {
