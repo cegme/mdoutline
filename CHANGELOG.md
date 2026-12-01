@@ -1,3 +1,10 @@
+## [1.3.0](https://github.com/cegme/mdoutline/compare/v1.2.1...v1.3.0) (2026-12-01)
+
+
+### Features
+
+* add focus option and rewrite outline lifecycle handling ([b35570f](https://github.com/cegme/mdoutline/commit/b35570fe3b7c606267f6372cccf36a89415f903d))
+
 ## [1.2.1](https://github.com/cegme/mdoutline/compare/v1.2.0...v1.2.1) (2025-09-01)
 
 ## [1.2.0](https://github.com/cegme/mdoutline/compare/v1.1.3...v1.2.0) (2025-08-29)

@@ -1,6 +1,6 @@
 " mdoutline.vim - Markdown outline viewer for Vim
 " Maintainer: Christan Grant <https://github.com/cegme>
-" Version: 1.2.1
+" Version: 1.3.0
 
 if exists('g:loaded_mdoutline')
   finish
@@ -10,7 +10,7 @@ if !exists('*bufwinid') || !exists('*deletebufline') || !exists('*win_gotoid')
   finish
 endif
 let g:loaded_mdoutline = 1
-let g:mdoutline_version = '1.2.1'
+let g:mdoutline_version = '1.3.0'
 
 " Sidebar width in columns.
 let g:mdoutline_width = get(g:, 'mdoutline_width', 20)
